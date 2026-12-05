@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 4: Auditing Processes, Services and Ports | Kwanele Dube</title>
+  <meta name="description" content="A hands-on audit of my own Kali machine's users, sudo group, running services and listening ports, and what I got wrong along the way.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">MrHim-creator</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="writeups.html">Write-ups</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="alias">Week 4 &middot; 5 Dec 2026</p>
+    <h1>Auditing processes, services and ports on my own machine</h1>
+    <p class="tagline">ps &middot; systemctl &middot; ss &middot; users and sudo &middot; loopback vs public listeners</p>
+  </div>
+
+  <section>
+    <h2>Goal</h2>
+    <p>Put Lesson 4 (processes, services, ports) to work by auditing my own Kali machine: who can log in, who has sudo, what's running, what's listening, and whether anything is writable by everyone.</p>
+  </section>
+
+  <section>
+    <h2>Tools and environment</h2>
+    <p>Kali Linux on WSL2, isolated from my Windows drive. All commands ran against my own machine, with the output saved into a single file so I could review it afterwards.</p>
+  </section>
+
+  <section>
+    <h2>Steps</h2>
+    <ol class="plain">
+      <li>Created a practice folder and built up one output file with a sequence of commands, each appended with <code>&gt;&gt;</code> so nothing earlier got overwritten.</li>
+      <li>Listed every account on the system with <code>cat /etc/passwd | cut -d: -f1</code>, and checked who is in the <code>sudo</code> group with <code>getent group sudo</code>.</li>
+      <li>Checked listening ports with <code>ss -tuln</code>, the same check from Lesson 4.</li>
+      <li>Listed running services with <code>systemctl list-units --type=service --state=running</code>.</li>
+      <li>Searched my home folder for world-writable files with <code>find ~ -type f -perm -002</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What the audit showed</h2>
+    <ul class="plain">
+      <li><strong>27 accounts exist, but almost all are system accounts.</strong> Things like <code>daemon</code>, <code>www-data</code> and <code>sshd</code> are created by Kali itself for background services, not people. Only one account, mine, is an actual human login.</li>
+      <li><strong>Only my own account is in the sudo group.</strong> No other account can run commands as root.</li>
+      <li><strong>One unidentified UDP service, listening on loopback only.</strong> <code>ss -tuln</code> showed <code>127.0.0.1:323</code> and <code>[::1]:323</code>: the same port, 323, listening once over IPv4 and once over IPv6. We still haven't identified the process behind it, but both addresses are loopback, so nothing outside the machine can reach it.</li>
+      <li><strong>Seven running services, all expected.</strong> Cron, D-Bus, a login manager, the system journal, device management (udev), a getty on the console, and a user session manager. Nothing unfamiliar.</li>
+      <li><strong>No world-writable files</strong> turned up in my home folder.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What went wrong</h2>
+    <ul class="plain">
+      <li><strong>I dropped the tilde.</strong> <code>mkdir -p ~/lab/audit</code> landed as <code>mkdir -p -lab/audit</code> without the <code>~</code>, and <code>mkdir</code> read the leading dash as an option it didn't recognise. Typing it by hand instead of relying on a paste fixed it.</li>
+      <li><strong>I first read two listener lines as two different ports.</strong> <code>127.0.0.1:323</code> and <code>[::1]:323</code> are the same port over two IP versions, not two unrelated findings. Reading the address and the port separately, for each line, caught the mistake.</li>
+      <li><strong>My first instinct was to disable every running service.</strong> Several of them, like <code>cron</code>, <code>dbus</code> and <code>systemd-logind</code>, are core to the system working at all. Hardening means turning off what you don't need, not everything you don't recognise.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What I learned</h2>
+    <ul class="plain">
+      <li>A long account list is mostly service accounts, not people. Count carefully before drawing a conclusion from a number.</li>
+      <li>The same port can appear twice in <code>ss</code> output, once per IP version. Read the full line before treating two rows as two findings.</li>
+      <li>A listener only on <code>127.0.0.1</code> or <code>::1</code> cannot be reached from outside the machine, which lowers its risk even when it's unidentified.</li>
+      <li>Hardening is selective. The question is "what can I safely turn off," not "what can I turn off."</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Defender's view</h2>
+    <ul class="plain">
+      <li><strong>Baseline first.</strong> Knowing what a clean, normal version of your own machine looks like (which accounts, which services, which ports) is what makes something abnormal easy to spot later.</li>
+      <li><strong>Don't double-count.</strong> The same finding appearing in two protocols or two interfaces is one thing to investigate, not two.</li>
+      <li><strong>Least privilege, not zero privilege.</strong> A defender disables unnecessary services and access, while keeping the ones a system genuinely needs to run.</li>
+      <li><strong>Document the unknown honestly.</strong> Port 323 is still unidentified. Recording that plainly, with the reasoning for why it's judged low risk, is more useful than guessing a name for it.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Kwanele Dube. Written about my own systems and tools built for practice.</div>
+</footer>
+
+</body>
+</html>
