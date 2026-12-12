@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 5: IAM Foundations and Bandit Levels 6-8 | Kwanele Dube</title>
+  <meta name="description" content="Learning authentication vs authorization, MFA, and RBAC, alongside OverTheWire Bandit levels 6 to 8, and an honesty check on my own portfolio.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kwanele Dube</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="writeups.html">Write-ups</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="alias">Week 5 &middot; 12 Dec 2026</p>
+    <h1>IAM foundations and more Bandit practice</h1>
+    <p class="tagline">Authentication vs authorization &middot; MFA &middot; RBAC &middot; grep/sort/uniq &middot; verifying claims before publishing them</p>
+  </div>
+
+  <section>
+    <h2>Goal</h2>
+    <p>Start building identity and access management (IAM) knowledge from the ground up, alongside continuing Linux practice on OverTheWire Bandit. IAM is the layer behind almost every modern security role, so this week covered the three ideas everything else is built on: authentication, multi-factor authentication, and role-based access control.</p>
+  </section>
+
+  <section>
+    <h2>Tools and environment</h2>
+    <p>Kali Linux on WSL2 for Bandit. Microsoft Learn articles and guided teaching for the IAM concepts. All examples below come from my own accounts and real past experiences, not invented scenarios.</p>
+  </section>
+
+  <section>
+    <h2>Part 1: Authentication vs authorization</h2>
+    <p>Authentication answers <strong>"who are you"</strong>; authorization answers <strong>"what can you do."</strong> They happen one after another, but they are separate systems with separate failure points: you can be authenticated correctly and still be denied access to something, because your identity was never in question, only your permission.</p>
+    <p>My own example: on a GitHub project, I logged in with my own correct credentials (authenticated successfully), but I still could not open most of the project's files, which only the repository owner could access. I was a <strong>collaborator</strong>, not an owner, so my role carried fewer permissions. Tasks were relayed to me by email instead.</p>
+  </section>
+
+  <section>
+    <h2>Part 2: Multi-factor authentication (MFA)</h2>
+    <p>MFA requires two <em>different</em> categories out of: something you know (a password or PIN), something you have (a phone, a hardware key), and something you are (a fingerprint). Two factors from the <strong>same</strong> category, like a password plus a security question, are not real MFA, because both can be guessed or leaked the same way.</p>
+    <p>I checked my own accounts and found a real gap: WhatsApp's basic QR-code device linking relies only on <strong>something I have</strong> (my phone), with no second factor. I enabled <strong>Two-Step Verification</strong> and added a PIN, which closes that gap by adding a genuine second category. I also tested WhatsApp's separate fingerprint app lock, and learned that it protects the app locally on one device, which is a different purpose from the account-level PIN.</p>
+  </section>
+
+  <section>
+    <h2>Part 3: Role-based access control (RBAC)</h2>
+    <p>RBAC assigns permissions to <strong>roles</strong>, then assigns people to those roles, instead of granting permissions to each person individually. This makes access consistent, easier to change, and easier to audit.</p>
+    <p>My own example: in a learnership with the Department of Sports, Arts and Culture, access followed a role hierarchy: Minister, Director, Coordinator, Facilitator, then learners like me. Physical badges controlled which areas each role could enter, and directives flowed down the chain. Importantly, even Coordinators did not have access to everything; higher roles were still bounded to what they needed, which is least privilege applied at every level, not only at the bottom.</p>
+  </section>
+
+  <section>
+    <h2>Part 4: Bandit Levels 6 to 8</h2>
+    <ol class="plain">
+      <li><strong>Level 6:</strong> the password file was no longer in my home directory, so I had to search the whole filesystem: <code>find / -user OWNER -group GROUP -size SIZEc 2&gt;/dev/null</code>, redirecting error messages away so permission-denied noise didn't bury the real result.</li>
+      <li><strong>Level 7:</strong> finding a word next to another word inside a large file, using <code>grep</code>.</li>
+      <li><strong>Level 8:</strong> finding the one line in a file that occurs only once, using <code>sort data.txt | uniq -u</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What went wrong</h2>
+    <ul class="plain">
+      <li><strong>Placeholder syntax looked like bash syntax.</strong> A command template using angle brackets like <code>&lt;owner&gt;</code> to mean "fill this in" was typed literally. Bash reads <code>&lt;</code> and <code>&gt;</code> as redirection operators, not placeholders, so it tried to read a file named <code>owner</code> and failed. Fix: placeholders should be written in CAPS instead, with no symbols bash would interpret.</li>
+      <li><strong>grep argument order, backwards.</strong> <code>grep "data.txt" files</code> has the pattern and filename swapped. The correct order is always <code>grep PATTERN FILE</code>.</li>
+      <li><strong>Using grep when it wasn't needed.</strong> On Level 8, I kept running <code>grep data.txt | sort | uniq -u</code> with no search pattern and no file given to grep, which just made grep wait forever for input (visible as repeated <code>^C</code>s in my terminal). The level didn't need a keyword search at all, just <code>sort data.txt | uniq -u</code> directly on the file.</li>
+      <li><strong>A one-character typo broke a command name.</strong> <code>uniq-u</code> (no space) was read as one unknown command, not <code>uniq -u</code> with a flag. Command and flag are always separate words.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Checking a piece of advice before publishing it</h2>
+    <p>I received detailed feedback from another AI about improving my portfolio, including a suggestion to add a line about analysing logs for a specific IIS vulnerability (NemesIIS) using a tool (Wazuh) I have not actually set up yet. Before adding anything, I checked two things: whether the vulnerability itself was real, and whether the claimed skill was something I had actually done.</p>
+    <p>The vulnerability was real and current (a serious IIS/ASP.NET flaw disclosed in December 2026), but I had not done the Wazuh lab work, so I did not add it as a completed skill. Instead, I worded it honestly as something I'm planning to do next, and I found an existing line on my own site (claiming home-lab experience with a tool I hadn't actually used) that needed the same honesty check.</p>
+  </section>
+
+  <section>
+    <h2>What I learned</h2>
+    <ul class="plain">
+      <li>Authentication and authorization fail independently; being logged in correctly says nothing about what you're allowed to access.</li>
+      <li>Real MFA needs two different factor categories, not two of the same kind.</li>
+      <li>RBAC applies least privilege at every level of a hierarchy, not only to the people at the bottom.</li>
+      <li><code>grep</code> is for searching for something specific. When a task has no keyword to search for, a simpler tool like <code>sort</code> and <code>uniq</code> is the right one.</li>
+      <li>Advice should be checked for two separate things before acting on it: is the underlying fact true, and is the claim actually true of me.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Defender's view</h2>
+    <ul class="plain">
+      <li><strong>Authorization is what limits the damage.</strong> A stolen or leaked login is far less dangerous if the account it belongs to has narrow, well-defined permissions. This is exactly why RBAC and least privilege matter in practice, not just in theory.</li>
+      <li><strong>MFA defeats a leaked password, not just a guessed one.</strong> Since passwords leak in breaches outside anyone's control, a second, different factor is what stops that leak from becoming an account takeover.</li>
+      <li><strong>Verifying claims is a security skill, not just an ethics rule.</strong> Checking whether a reported vulnerability is real, and whether a stated capability is actually true, is the same muscle used to evaluate threat intelligence or a vendor's security claims on the job. Publishing something false, even by accident, damages trust the same way a false positive or an unverified alert does.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Kwanele Dube. Written about my own systems and tools built for practice.</div>
+</footer>
+
+</body>
+</html>
