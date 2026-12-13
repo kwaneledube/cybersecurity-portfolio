@@ -11,11 +11,12 @@
 
 <header class="nav">
   <div class="wrap">
-    <span class="brand">MrHim-creator</span>
+    <span class="brand">Kwanele Dube</span>
     <nav>
       <a href="#about">About</a>
       <a href="#credentials">Credentials</a>
       <a href="#projects">Projects</a>
+      <a href="#labs">Labs</a>
       <a href="#learning">Learning</a>
       <a href="writeups.html">Write-ups</a>
       <a href="#contact">Contact</a>
@@ -26,7 +27,7 @@
 <main class="wrap">
 
   <div class="hero">
-    <p class="alias">$ whoami &rarr; MrHim-creator</p>
+    <p class="alias">$ whoami &rarr; Kwanele Dube (Cyber)</p>
     <h1>Kwanele Dube</h1>
     <p class="tagline">Aspiring SOC and security analyst with a full-stack development background. I am building my skills in public through hands-on labs and weekly write-ups.</p>
     <a class="btn primary" href="writeups.html">Read my lab write-ups</a>
@@ -35,7 +36,7 @@
 
   <section id="about">
     <h2>About</h2>
-    <p>I am a student and self-driven learner from Madadeni, Newcastle, KwaZulu-Natal. I completed a cybersecurity internship with Networkwalks Technologies and I am now focused on the fundamentals that security jobs are built on: Linux, networking, Windows and Active Directory, and log analysis.</p>
+    <p>I am a student and self-driven learner from Madadeni, Newcastle, KwaZulu-Natal. I completed a cybersecurity internship with Networkwalks Technologies and I am now focused on the fundamentals that security jobs are built on: Linux, networking, identity and access management, and log analysis.</p>
     <p>I am looking for a paid internship or learnership where I can grow in a security operations, IT support, or security analyst role.</p>
     <p class="note">Honest note: my web projects were built with AI-assisted development plus my own coding knowledge, and I am learning to read, test and secure code properly. My security learning is hands-on and documented in my write-ups.</p>
   </section>
@@ -89,14 +90,47 @@
     </div>
   </section>
 
+  <section id="labs">
+    <h2>Security Labs</h2>
+    <p>Weekly, hands-on practice on my own systems, documented honestly &mdash; including the mistakes.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><a href="writeup-iam-foundations-bandit-6-8.html">Week 5: IAM foundations and more Bandit practice</a></h3>
+        <p>Authentication vs authorization, MFA, RBAC, plus Bandit levels 6&ndash;8 and an honesty check on my own claims.</p>
+        <p class="meta">12 Dec 2026</p>
+        <span class="tag">IAM</span><span class="tag">MFA</span><span class="tag">RBAC</span>
+      </div>
+      <div class="card">
+        <h3><a href="writeup-process-service-port-audit.html">Week 4: Auditing processes, services and ports</a></h3>
+        <p>A full audit of my own machine's users, sudo group, running services and listening ports.</p>
+        <p class="meta">5 Dec 2026</p>
+        <span class="tag">ps</span><span class="tag">systemctl</span><span class="tag">ss</span><span class="tag">least privilege</span>
+      </div>
+      <div class="card">
+        <h3><a href="writeup-linux-text-tools-log-analysis.html">Week 3: Linux text tools and log analysis</a></h3>
+        <p>Using grep, pipes and redirection to spot a brute-force login pattern in a practice log.</p>
+        <p class="meta">28 Nov 2026</p>
+        <span class="tag">grep</span><span class="tag">pipes</span><span class="tag">log analysis</span>
+      </div>
+      <div class="card">
+        <h3><a href="writeup-permissions-ipv4.html">Week 2: Linux permissions and IPv4 basics</a></h3>
+        <p>A hands-on permissions lab, plus how an IPv4 address splits into network and host.</p>
+        <p class="meta">21 Nov 2026</p>
+        <span class="tag">chmod</span><span class="tag">/etc/shadow</span><span class="tag">IPv4</span>
+      </div>
+    </div>
+    <p><a href="writeups.html">See all write-ups &rarr;</a></p>
+  </section>
+
   <section id="learning">
     <h2>Currently learning</h2>
     <ul class="plain">
-      <li>Linux (OverTheWire Bandit, my own VM) and command-line skills</li>
-      <li>Networking: TCP/IP, DNS, HTTP, Wireshark</li>
-      <li>Home lab: Kali, Metasploitable, Windows and Active Directory, Wazuh</li>
+      <li>Linux (OverTheWire Bandit, my own Kali VM) and command-line skills</li>
+      <li>Networking: TCP/IP, IPv4 addressing, DNS (Cisco Networking Basics)</li>
+      <li>Identity and Access Management: authentication vs authorization, MFA, RBAC, working toward Microsoft SC-900 and SC-300</li>
       <li>Web security with PortSwigger Web Security Academy</li>
       <li>ISC2 CC exam preparation</li>
+      <li>Next: setting up Wazuh (open-source SIEM) to practise detecting real-world threats, starting with the NemesIIS / CVE-2026-142748 IIS exploit</li>
     </ul>
     <p>Every Saturday I publish a write-up of what I practised, including the mistakes. See the <a href="writeups.html">write-ups page</a>.</p>
   </section>
