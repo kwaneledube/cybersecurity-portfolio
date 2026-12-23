@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Week 6: Identity Lifecycle, Conditional Access, SSO and Bandit 9 | Kwanele Dube</title>
+  <meta name="description" content="Learning the Joiner-Mover-Leaver lifecycle, Conditional Access, and Single Sign-On, alongside OverTheWire Bandit level 9.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Kwanele Dube</a>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="writeups.html">Write-ups</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="alias">Week 6 &middot; 22 Dec 2026</p>
+    <h1>Identity lifecycle, Conditional Access, SSO, and Bandit 9</h1>
+    <p class="tagline">Joiner-Mover-Leaver &middot; Conditional Access &middot; Single Sign-On &middot; strings</p>
+  </div>
+
+  <section>
+    <h2>Goal</h2>
+    <p>Continue building IAM knowledge from where authentication, MFA and RBAC left off: how access is kept accurate over time (the identity lifecycle), how access can respond to context rather than just role (Conditional Access), and how one trusted login can extend across many apps (SSO). Alongside this, more Linux practice on OverTheWire Bandit.</p>
+  </section>
+
+  <section>
+    <h2>Part 1: Joiner-Mover-Leaver (JML)</h2>
+    <p>RBAC decides what a role can access; JML is how that access stays correct as a person's situation changes. A <strong>Joiner</strong> gets access matching their role, nothing more. A <strong>Mover</strong> needs old access removed, not just new access added, or permissions quietly build up over time (<strong>privilege creep</strong>). A <strong>Leaver</strong> needs their account disabled, active sessions revoked, and group/role memberships removed, promptly and completely.</p>
+    <p>My own example of this done well: on a past learnership with the Department of Sports, Arts and Culture, our event badges were reclaimed after every single task, not just at the end of the programme. Beyond the security reason, this also stopped leftover access being used to misrepresent our status, such as implying we were full-time employees.</p>
+    <p>A separate incident from the same learnership showed a different kind of failure: a learner's badge opened a door marked "Authorized Personnel Only," even though nobody's role had changed. That wasn't a JML problem, since nothing needed updating after a change. It was a role-design flaw from the start, which is caught by periodic access reviews, not by the JML process.</p>
+  </section>
+
+  <section>
+    <h2>Part 2: Conditional Access</h2>
+    <p>Where RBAC asks "what role do you have," Conditional Access asks "given the circumstances of this specific attempt, should it be allowed, blocked, or challenged." Conditions can include location, device, time of day, or simply how sensitive the action itself is.</p>
+    <p>My own example: Capitec always asks for my PIN again right before I send money, even on my usual phone, at home, during the day. This is a <strong>sensitive-action trigger</strong>: the action is high-value, so the extra check always applies, regardless of whether anything about the login looks unusual. That's different from a <strong>risk-signal trigger</strong>, which only challenges a login when something looks out of the ordinary, like a new device or an unfamiliar location.</p>
+  </section>
+
+  <section>
+    <h2>Part 3: Single Sign-On (SSO)</h2>
+    <p>SSO lets one login at a trusted <strong>Identity Provider</strong> grant access to many separate apps, instead of needing a new username and password for each one. The app trusts a signed token from the Identity Provider rather than checking a password itself.</p>
+    <p>My own example: when I first used Claude, I signed in with my existing Google account instead of creating a new one. Google was the Identity Provider, confirming who I am; Claude was the app that trusted that confirmation and let me in, without me ever handing Claude a new password.</p>
+    <p>The trade-off is real: compromising the one Identity Provider account can expose everything connected to it, which is exactly why Identity Providers carry the strongest MFA and Conditional Access policies of any account in an organisation.</p>
+  </section>
+
+  <section>
+    <h2>Part 4: Bandit Level 9</h2>
+    <p>The task: a password hidden inside a mostly binary file, among the few human-readable strings, marked by several <code>=</code> characters right before it.</p>
+    <ol class="plain">
+      <li>Tried reading the file directly, which produced unreadable binary noise on the terminal.</li>
+      <li>Used <code>strings data.txt</code> to pull out only the human-readable text from the file.</li>
+      <li>Piped that into <code>grep '='</code> to narrow down to lines containing the marker character, which revealed the line next to the password.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What went wrong</h2>
+    <ul class="plain">
+      <li><strong>Treated a filename as a command.</strong> Typing <code>data.txt strings</code> or <code>data.txt grep strings</code> runs the shell as if <code>data.txt</code> were the command to execute, which fails with "command not found." The filename is always an argument to a command, never the command itself.</li>
+      <li><strong>Used <code>grep</code> on the wrong target.</strong> <code>grep "data.txt" files</code> and similar attempts searched for the literal text "data.txt" instead of searching inside the file named data.txt, repeating a mix-up from an earlier level.</li>
+      <li><strong>Misjudged which Bandit level needed which tool.</strong> I first assumed this level needed the same <code>sort | uniq -u</code> approach as the previous one, since both involve finding something specific inside a file. Reading the exact task description carefully showed this one needed <code>strings</code> instead, because the file was binary, not plain sorted text.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What I learned</h2>
+    <ul class="plain">
+      <li>JML is the process that keeps RBAC's role-based access accurate as people's situations change; it doesn't catch a role that was wrongly scoped from the start.</li>
+      <li>Conditional Access can trigger on the sensitivity of an action alone, not only on something looking unusual.</li>
+      <li>SSO moves password-checking to one trusted Identity Provider, which both strengthens security and concentrates risk onto that one account.</li>
+      <li><code>strings</code> is the right tool when a file is mostly binary and only a few readable lines matter.</li>
+      <li>A command's target is always passed as an argument; a filename is never typed as if it were the command.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Defender's view</h2>
+    <ul class="plain">
+      <li><strong>Access drifts without a process to maintain it.</strong> RBAC alone is a snapshot; JML and periodic access reviews are what keep that snapshot true over time.</li>
+      <li><strong>Not every unusual-feeling control is risk-based.</strong> Recognising the difference between "always check this sensitive action" and "only check when something looks off" matters for understanding how a system is actually protecting itself.</li>
+      <li><strong>Centralising login raises the value of one target.</strong> SSO is a net security improvement, but it also means the Identity Provider itself must be defended more strongly than any single connected app.</li>
+      <li><strong>Binary files can hide readable secrets.</strong> Checking for human-readable strings inside a binary file is a basic step in both solving a challenge and investigating a real file of unknown origin.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">&copy; 2026 Kwanele Dube. Written about my own systems and tools built for practice.</div>
+</footer>
+
+</body>
+</html>
